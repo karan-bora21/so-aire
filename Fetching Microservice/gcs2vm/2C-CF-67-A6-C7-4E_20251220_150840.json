@@ -1,0 +1,10 @@
+[
+  {
+    "image_path": "gs://wms-image-storage/WMS_V3/2C-CF-67-A6-C7-4E/20251220/DT20251220_TM150840_MC2CCF67A6C74E_WT-2717_TC65.53_TX0_RN734_DW0_RC000_IG000_AC00_RM000.jpg",
+    "prediction": "N/A",
+    "status": "pending",
+    "model_path": "Count_Model/prep/SKU/",
+    "model_type": "count",
+    "prediction_time": "N/A"
+  }
+]

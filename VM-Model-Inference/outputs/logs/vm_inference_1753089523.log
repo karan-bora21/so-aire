@@ -1,0 +1,4 @@
+2025-07-21 14:48:43,682 - INFO - __init__:42 - VM Inference System initialized - Environment: development
+2025-07-21 14:48:43,682 - INFO - __init__:60 - GPU Manager initialized - device: 0
+2025-07-21 14:48:43,682 - INFO - __init__:51 - GCS Downloader initialized - bucket: soaire_imagedata
+2025-07-21 14:48:43,682 - INFO - __init__:33 - Batch Processor initialized

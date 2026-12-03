@@ -1,0 +1,97 @@
+mac_id: "1A-AA-11-22-9A-15"
+
+# ---------------- INPUT CONFIG ---------------- #
+input:
+  expected_format: "jpg"
+  color_mode: "rgb"
+
+# ---------------- PIPELINE ---------------- #
+pipeline:
+
+  - stage: "yolo_detection"
+    type: "model"
+
+    preprocessing:
+      - name: "original"
+        width: 3280
+        height: 2464
+
+    model:
+      name: "yolo_v8"
+      gcs_model_path: "wms-image-storage/VM_AI_MODELS/2C-CF-67-ED-B7-8F/YOLO/MODEL/yolo-best-bottle-seg.pt"
+      framework: "ultralytics"
+      confidence_threshold: 0.85
+
+    postprocessing:
+      - name: "extract_masks_and_bboxes"
+      - name: "select_best_detection"
+      - name: "mask_area_sanity_check"
+        min_ratio: 0.002
+        max_ratio: 0.70
+
+    output:
+      type: "segmented_bottle_crop"
+      next_input: true
+
+
+  - stage: "convnext_classification"
+    type: "model"
+
+    preprocessing:
+      - name: "exif_transpose"
+      - name: "convert_color"
+        from: "any"
+        to: "rgb"
+      - name: "resize_with_padding"
+        target_size: 512
+        keep_aspect_ratio: true
+        pad_color: [255, 255, 255]
+
+      - name: "normalize"
+        mean: [0.485, 0.456, 0.406]
+        std: [0.229, 0.224, 0.225]
+
+    model:
+      name: "convnext_v2"
+      gcs_model_path: "wms-image-storage/VM_AI_MODELS/2C-CF-67-ED-B7-8F/CLASSIFICATION/MODEL/convnextB-test-177.pth"
+      framework: "pytorch"
+      gcs_classes_path: "wms-image-storage/VM_AI_MODELS/2C-CF-67-ED-B7-8F/CLASSIFICATION/CLASSES/convnextB-test-177_class_mapping.yaml"
+
+    postprocessing:
+      - name: "softmax"
+
+    output:
+      type: "classification"
+
+
+  - stage: "roboflow_detection"
+    type: "model"
+
+    preprocessing:
+      - name: "original"
+        width: 3280
+        height: 2464
+
+    model:
+      name: "roboflow_workflow_qr"
+      api_url: "https://serverless.roboflow.com"
+      framework: "roboflow"
+      workspace: "testqr-2hovp"
+      workflow_id: "find-qr-codes"
+      api_key: "${ROBOFLOW_API_KEY}"
+
+    output:
+      type: "detection"
+
+
+# ---------------- OUTPUT CONFIG ---------------- #
+output:
+  save_results: true
+  save_path: "gs://wms-results/{mac_id}/"
+  bigquery_table: "{PROJECT_ID}.tempdb_dataset.bar_system_table"
+  format: "json"
+
+# ---------------- FLAGS ---------------- #
+options:
+  log_intermediate_steps: true
+  save_intermediate_images: false

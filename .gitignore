@@ -1,0 +1,38 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies / build
+node_modules/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+dist/
+build/
+*.class
+
+# Credentials (never commit)
+credentials/
+devops_credentials.md
+central-database-*.json
+service-account*.json
+
+# Model weights
+*.pth
+*.pt
+*.onnx
+*.ckpt
+*.safetensors
